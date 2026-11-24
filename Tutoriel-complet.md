@@ -146,7 +146,7 @@ Le dashboard Node-RED **« Monitoring Santé »** regroupe les données des capt
 
 Exemple de valeurs affichées sur la capture : SpO2 = 97 %, fréquence cardiaque = 117 bpm, température ≈ 21,8–21,9 °C.
 
-> 📷 **Capture du dashboard :** *à insérer* (fichier `images/dashboard-node-red.jpg` du repo).
+<img width="1919" height="894" alt="eb7fc1ae-af0d-4dcb-8754-dec19cdba360" src="https://github.com/user-attachments/assets/01521586-7031-468f-96e5-2195acc8d3c9" />
 
 ## 9. Démonstration
 
