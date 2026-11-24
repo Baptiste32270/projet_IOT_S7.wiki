@@ -14,7 +14,7 @@ flowchart LR
     ESP2["ESP32 n°2 – MASTER I2C<br/>client MQTT<br/>MAC : 24:dc:c3:14:41:30<br/>IP : à compléter"]
     ESP3["ESP32 n°3<br/>client MQTT<br/>MAC : 24:dc:c3:14:3e:14<br/>IP : à compléter"]
   end
-  ESP1["ESP32 n°1 – SLAVE I2C<br/>adresse I2C : 0x55 (à vérifier)<br/>MAC : 08:f9:e0:01:0f:64<br/>IP (TP2) : 172.20.10.13"]
+  ESP1["ESP32 n°1 – SLAVE I2C<br/>adresse I2C : 0x55<br/>MAC : 08:f9:e0:01:0f:64<br/>IP (TP2) : 172.20.10.13"]
 
   PC <-->|"SSH / HTTP"| RPI
   RPI <-->|"MQTT"| ESP2
