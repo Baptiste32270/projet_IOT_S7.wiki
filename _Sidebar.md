@@ -1,13 +1,18 @@
 ### 🩺 Projet IoT S7 – Groupe F
 
 - [[Accueil|Home]]
-- [[Le projet|Aperçu du projet]]
-  - [[Aperçu|Aperçu du projet]]
-  - [[Prérequis]]
-  - [[Composants]]
-  - [[Schéma électrique]]
-  - [[MQTT|Topics MQTT]]
+- [Tutoriel complet](Tutoriel-complet)
+  - [Aperçu](Tutoriel-complet#1-aperçu-du-projet)
+  - [Prérequis](Tutoriel-complet#2-prérequis)
+  - [Composants](Tutoriel-complet#3-composants)
+  - [Schéma électrique](Tutoriel-complet#4-schéma-électrique)
+  - [MQTT](Tutoriel-complet#5-mqtt)
+  - [Firmware](Tutoriel-complet#6-firmware)
+  - [Flow Node-RED](Tutoriel-complet#7-flow-node-red)
+  - [Dashboard](Tutoriel-complet#8-dashboard)
+  - [Démonstration](Tutoriel-complet#9-démonstration)
 - [[Code source]]
+- [[Ouverture et critique]]
 - [[Logbook des séances|TP1]]
   - [[TP1 – Infrastructure et adresses MAC|TP1]]
   - [[TP2 – MQTT et Node-RED|TP2]]
