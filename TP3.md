@@ -38,12 +38,12 @@
 - **Fréquence de mise à jour :** toutes les 4 secondes
 
 ## 3. Résultats des tests
-| Test | Résultat attendu | Résultat obtenu | ✅/❌ |
-|---|---|---|---|
-| Initialisation des deux cartes | « ESP32 Master initialise » et « ESP32 Slave initialise » | Messages affichés | ✅ |
-| Échange I2C master ↔ slave | Le master reçoit un code toutes les 2 s | Code et description affichés toutes les 2 s | ✅ |
-| Simulation des erreurs | Le code passe de 0 à 10 puis revient à 0 | Toutes les descriptions s'affichent | ✅ |
-| Oxymètre | « init success! » puis SpO2, fréquence cardiaque et température | Valeurs affichées toutes les 4 s | ✅ |
+| Test | Résultat attendu | Résultat obtenu |
+|---|---|---|
+| Initialisation des deux cartes | « ESP32 Master initialise » et « ESP32 Slave initialise » | Messages affichés |
+| Échange I2C master ↔ slave | Le master reçoit un code toutes les 2 s | Code et description affichés toutes les 2 s |
+| Simulation des erreurs | Le code passe de 0 à 10 puis revient à 0 | Toutes les descriptions s'affichent |
+| Oxymètre | « init success! » puis SpO2, fréquence cardiaque et température | Valeurs affichées toutes les 4 s |
 
 ## 4. Problèmes / solutions
 - Aucun problème bloquant : tous les tests du TP3 ont fonctionné.
