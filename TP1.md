@@ -7,21 +7,20 @@ Liste des adresses MAC  :
 
 ---
 
+## Schéma de l'architecture
+*(Schéma à ajouter par le groupe : PC, Raspberry Pi, 3 ESP32, adresses IP et liaison I2C master/slave.)*
+
 ## Ce qui a été réalisé
 - Installation du board « DFRobot FireBeetle ESP32 » dans l'IDE Arduino
 - Programmation des ESP32 sur breadboard : LED, bouton poussoir, capteur de température
-- Relevé des adresses MAC des 3 ESP32 et de la Raspberry Pi
-- Vérification que les 3 ESP32 fonctionnent
+- Relevé des adresses MAC des 3 ESP32 et de la Raspberry Pi – code [`adresseMAC`](https://github.com/Baptiste32270/projet_IOT_S7/tree/main/adresseMAC)
 - Installation de Linux sur la Raspberry Pi
 
 ## Résultats des tests
-| Test | Résultat attendu | Résultat obtenu |
-|---|---|---|
-| LED clignote | La LED s'allume et s'éteint à intervalle régulier | La LED clignote |
-| Bouton poussoir lu sur le Serial Monitor | L'état du bouton change à chaque appui | L'appui est bien détecté |
-| Capteur de température | Valeur cohérente (°C) sur le Serial Monitor | Valeur cohérente affichée |
-| 3 ESP32 programmables | Upload réussi sur chaque carte | Les 3 ESP32 fonctionnent |
-| Linux sur la Raspberry Pi | La Raspberry Pi démarre sous Linux | OK |
-
-## Problèmes rencontrés et solutions
-- Aucun problème bloquant : tous les tests du TP1 ont fonctionné.
+| Test | Résultat obtenu |
+|---|---|
+| LED | La LED clignote |
+| Bouton poussoir | L'appui est détecté sur le Serial Monitor |
+| Capteur de température | Valeur affichée sur le Serial Monitor |
+| 3 ESP32 | Les 3 cartes se programment et fonctionnent |
+| Raspberry Pi | Démarre sous Linux |
