@@ -5,6 +5,36 @@ Liste des adresses MAC  :
 - ESP32 numéro 3 : 24:dc:c3:14:3e:14 - adresse IP associée :
 - Rasberry Pi : - adresse IP associée : 172.18.32.46
 
+## Schéma de l'architecture
+```mermaid
+flowchart LR
+  subgraph WIFI["Réseau WiFi (adresses IP attribuées par DHCP)"]
+    PC["PC de salle TP<br/>SSH via Kitty<br/>Node-RED : http://172.18.32.46:1880"]
+    RPI["Raspberry Pi 4<br/>Mosquitto = broker MQTT (port 1883)<br/>Node-RED (port 1880)<br/>IP : 172.18.32.46"]
+    ESP2["ESP32 n°2 – MASTER I2C<br/>client MQTT<br/>MAC : 24:dc:c3:14:41:30<br/>IP : à compléter"]
+    ESP3["ESP32 n°3<br/>client MQTT<br/>MAC : 24:dc:c3:14:3e:14<br/>IP : à compléter"]
+  end
+  ESP1["ESP32 n°1 – SLAVE I2C<br/>adresse I2C : 0x55 (à vérifier)<br/>MAC : 08:f9:e0:01:0f:64<br/>IP (TP2) : 172.20.10.13"]
+
+  PC <-->|"SSH / HTTP"| RPI
+  RPI <-->|"MQTT"| ESP2
+  RPI <-->|"MQTT"| ESP3
+  ESP2 ===|"bus I2C filaire<br/>SDA IO21 - IO21<br/>SCL IO22 - IO22<br/>GND - GND"| ESP1
+
+  classDef pc fill:#00ACC1,color:#fff,stroke:#00838F
+  classDef rpi fill:#D81B60,color:#fff,stroke:#AD1457
+  classDef master fill:#FB8C00,color:#fff,stroke:#E65100
+  classDef slave fill:#43A047,color:#fff,stroke:#2E7D32
+  classDef esp fill:#8E24AA,color:#fff,stroke:#6A1B9A
+  class PC pc
+  class RPI rpi
+  class ESP2 master
+  class ESP1 slave
+  class ESP3 esp
+  style WIFI fill:#E3F2FD,stroke:#1E88E5,stroke-width:3px
+  linkStyle 3 stroke:#43A047,stroke-width:4px
+```
+
 # TP2
 ## Kitty
 - username : bac
@@ -13,3 +43,18 @@ Liste des adresses MAC  :
 
 # TP3
 
+# TP4 – Avancement du projet
+
+| Brique | État | Commentaire |
+|---|---|---|
+| Infrastructure (RaspPi, Mosquitto, Node-RED) | ✅ / 🟡 / ❌ | |
+| ESP32 n°2 master I2C + MQTT | | |
+| ESP32 n°1 slave I2C + capteur | | |
+| ESP32 n°3 + capteur/actionneur | | |
+| Capteurs biomédicaux | | |
+| Dashboard Node-RED | | |
+| TinyML | | |
+
+**Fait pendant la séance :** ………
+
+**Prochaines étapes (qui fait quoi) :** ………
