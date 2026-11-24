@@ -1,19 +1,16 @@
-**Projet IoT S7**
+### 🩺 Projet IoT S7 – Groupe F
+
 - [[Accueil|Home]]
-
-**Le projet**
-- [[Aperçu du projet]]
-- [[Prérequis]]
-- [[Composants]]
-- [[Schéma électrique]]
-- [[Topics MQTT]]
+- [[Le projet|Aperçu du projet]]
+  - [[Aperçu|Aperçu du projet]]
+  - [[Prérequis]]
+  - [[Composants]]
+  - [[Schéma électrique]]
+  - [[MQTT|Topics MQTT]]
 - [[Code source]]
-
-**Logbook**
-- [[Infrastructure et adresses MAC|TP1]]
-- [[MQTT et Node-RED|TP2]]
-- [[I2C et capteur biomédical|TP3]]
-- [[Avancement du projet|TP4]]
-
-**Ressources**
+- [[Logbook des séances|TP1]]
+  - [[TP1 – Infrastructure et adresses MAC|TP1]]
+  - [[TP2 – MQTT et Node-RED|TP2]]
+  - [[TP3 – I2C et capteur biomédical|TP3]]
+  - [[TP4 – Avancement du projet|TP4]]
 - [[Ressources]]
