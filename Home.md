@@ -2,9 +2,9 @@
 
 **Groupe :** Baptiste · Asma · Clément
 
-## Logbook
-- [[TP1]] – Infrastructure : ESP32, Linux sur RaspPi, adresses MAC
-- [[TP2]] – MQTT (Mosquitto) + Node-RED
-- [[TP3]] – I2C entre deux ESP32 + capteurs biomédicaux
-- [[TP4]] – Avancement du projet
+## Sommaire
+- [[Infrastructure : ESP32, Linux sur Raspberry Pi et adresses MAC|TP1]]
+- [[MQTT (Mosquitto) et Node-RED|TP2]]
+- [[Communication I2C entre deux ESP32 et capteur biomédical|TP3]]
+- [[Avancement du projet|TP4]]
 - [[Ressources]]
