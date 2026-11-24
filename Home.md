@@ -1,11 +1,15 @@
-# TP1
-Liste des adresses MAC  : 
-- ESP32 numéro 1 : 08:f9:e0:01:0f:64 - adresse IP associée : 172.20.10.13 - SLAVE
-- ESP32 numéro 2 : 24:dc:c3:14:41:30 - adresse IP associée :   - MASTER
-- ESP32 numéro 3 : 24:dc:c3:14:3e:14 - adresse IP associée :
-- Rasberry Pi : - adresse IP associée : 172.18.32.46
+# Projet IoT S7 – Systèmes Embarqués Biomédicaux
 
-## Schéma de l'architecture
+**Groupe :** Baptiste · Asma · Clément
+
+## Logbook
+- [[TP1]] – Infrastructure : ESP32, Linux sur RaspPi, adresses MAC, schéma de l'architecture
+- [[TP2]] – MQTT (Mosquitto) + Node-RED
+- [[TP3]] – I2C entre deux ESP32 + capteurs biomédicaux
+- [[TP4]] – Avancement du projet
+- [[Ressources]]
+
+## Architecture
 ```mermaid
 flowchart LR
   subgraph WIFI["Réseau WiFi (adresses IP attribuées par DHCP)"]
@@ -34,27 +38,3 @@ flowchart LR
   style WIFI fill:#E3F2FD,stroke:#1E88E5,stroke-width:3px
   linkStyle 3 stroke:#43A047,stroke-width:4px
 ```
-
-# TP2
-## Kitty
-- username : bac
-- password : bacfie4;
-- passphrase : baptisteasmaclement
-
-# TP3
-
-# TP4 – Avancement du projet
-
-| Brique | État | Commentaire |
-|---|---|---|
-| Infrastructure (RaspPi, Mosquitto, Node-RED) | ✅ / 🟡 / ❌ | |
-| ESP32 n°2 master I2C + MQTT | | |
-| ESP32 n°1 slave I2C + capteur | | |
-| ESP32 n°3 + capteur/actionneur | | |
-| Capteurs biomédicaux | | |
-| Dashboard Node-RED | | |
-| TinyML | | |
-
-**Fait pendant la séance :** ………
-
-**Prochaines étapes (qui fait quoi) :** ………
