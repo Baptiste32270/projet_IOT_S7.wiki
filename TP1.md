@@ -47,9 +47,11 @@ flowchart LR
 ## Résultats des tests
 | Test | Résultat attendu | Résultat obtenu | ✅/❌ |
 |---|---|---|---|
-| LED clignote | ……… | ……… | |
-| Bouton poussoir lu sur le Serial Monitor | ……… | ……… | |
-| Capteur de température | valeur cohérente (°C) | ……… | |
+| LED clignote | La LED s'allume et s'éteint à intervalle régulier | La LED clignote | ✅ |
+| Bouton poussoir lu sur le Serial Monitor | L'état du bouton change à chaque appui | L'appui est bien détecté | ✅ |
+| Capteur de température | Valeur cohérente (°C) sur le Serial Monitor | Valeur cohérente affichée | ✅ |
+| 3 ESP32 programmables | Upload réussi sur chaque carte | Les 3 ESP32 fonctionnent | ✅ |
+| Linux sur la Raspberry Pi | La Raspberry Pi démarre sous Linux | OK | ✅ |
 
 ## Problèmes rencontrés et solutions
-- ……… → ………
+- Aucun problème bloquant : tous les tests du TP1 ont fonctionné.
