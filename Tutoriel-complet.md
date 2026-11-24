@@ -135,9 +135,18 @@ Node-RED est accessible sur `http://172.18.32.46:1880`.
 
 ## 8. Dashboard
 
-*À compléter par le groupe.* Contenu du dashboard (affichages et commandes).
+Le dashboard Node-RED **« Monitoring Santé »** regroupe les données des capteurs et les commandes :
 
-> 📷 **Capture à ajouter :** dashboard Node-RED.
+| Bloc | Contenu |
+|---|---|
+| **Centre de contrôle** | Interrupteur pour allumer / éteindre la **LED** |
+| **Capteur Oxymètre** | Jauge **SpO2** (en %, échelle de 70 à 100) et jauge **Fréquence cardiaque** (en bpm, échelle de 0 à 150) |
+| **Pilotage et Alarmes** | *À compléter (bloc encore vide sur la capture).* |
+| **Données Météo** | Graphiques de la **température** et de l'**humidité** (DHT11) en fonction du temps |
+
+Exemple de valeurs affichées sur la capture : SpO2 = 97 %, fréquence cardiaque = 117 bpm, température ≈ 21,8–21,9 °C.
+
+> 📷 **Capture du dashboard :** *à insérer* (fichier `images/dashboard-node-red.jpg` du repo).
 
 ## 9. Démonstration
 
