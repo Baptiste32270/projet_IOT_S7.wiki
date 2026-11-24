@@ -20,6 +20,3 @@
 
 ## Schémas électriques
 - https://app.cirkitdesigner.com (conseillé pour les schémas avec l'ESP32 FireBeetle)
-
-## Ce qui nous a servi
-- ……… (tuto, vidéo, forum…) – pourquoi
