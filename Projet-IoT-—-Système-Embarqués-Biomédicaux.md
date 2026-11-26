@@ -70,9 +70,9 @@ Le système s'articule autour de trois nœuds ESP32 répartis entre le réseau W
 
 ## Code
 ### 1. Codes embarqués (C++ / Arduino)
-* `esp32_meteo_dht11.ino` : Lecture périodique du DHT11 et publication sur `esp32/DHT11/temperature` et `esp32/DHT11/humidity`.
-* `esp32_pilotage_alarme.ino` : Abonnement au topic `esp32/output` (allumage LED sur `"on"`/`"off"`) et publication de l'état du bouton sur `esp32/button1`.
-* `esp32_slave_oxymetre.ino` : Acquisition des valeurs BPM et $\text{SpO}_2$ et publication sur `esp32/slave/bpm` et `esp32/slave/spo2`.
+* `code_slave_oxy_temp.ino` : Lecture périodique du DHT11 et publication sur `esp32/DHT11/temperature` et `esp32/DHT11/humidity`.
+ET Acquisition des valeurs BPM et $\text{SpO}_2$ et publication sur `esp32/slave/bpm` et `esp32/slave/spo2`.
+* `led_et_bouton.ino` : Abonnement au topic `esp32/output` (allumage LED sur `"on"`/`"off"`) et publication de l'état du bouton sur `esp32/button1`.
 
 ### 2. Logique métier Node-RED (`function 2`)
 Le nœud **`function 2`** centralise la détection d'alarme via le contexte de flux (`flow.get` / `flow.set`) :
