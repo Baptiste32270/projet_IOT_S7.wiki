@@ -1,3 +1,4 @@
 IoT - Systèmes Embarqués Bio Médicaux
 
-POUR ACCEDER AU WIKI COMPLET -- cliquer sur -- Pages --> 
+# POUR ACCEDER AU WIKI COMPLET : 
+Pages --> Iot
