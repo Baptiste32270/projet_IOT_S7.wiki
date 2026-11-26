@@ -1,4 +1,4 @@
-* **Auteurs :** Clément Salva & Baptiste
+* **Auteurs :** Asma, Baptiste, Clément
 
 
 ## Sommaire
