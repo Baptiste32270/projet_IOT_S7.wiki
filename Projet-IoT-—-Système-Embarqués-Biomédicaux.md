@@ -22,10 +22,11 @@ Ce projet met en œuvre une architecture IoT distribuée reposant sur **trois mi
 ---
 
 ## Aperçu du projet
-Le système s'articule autour de trois nœuds ESP32 indépendants connectés au broker MQTT (`172.18.32.46`) :
-1. **ESP32 N°1 — Environnement :** Mesure la température et l'humidité ambiante (DHT11).
-2. **ESP32 N°2 — Pilotage & Alerte :** Gère la LED physique d'alarme et le bouton poussoir d'acquittement (`button1`).
-3. **ESP32 N°3 — Oxymètre (Esclave) :** Acquiert la fréquence cardiaque (BPM) et la saturation pulsée en oxygène ($\text{SpO}_2$).
+Le système s'articule autour de trois nœuds ESP32 répartis entre le réseau Wi-Fi (broker MQTT `172.18.32.46`) et un bus filaire I2C :
+1. **ESP32 N°1 — Slave (Capteurs) :** Acquiert l'ensemble des mesures environnementales et biométriques (DHT11 : température/humidité, et oxymètre : BPM/SpO2) et les transmet au Master via le bus I2C (hors Wi-Fi).
+2. **ESP32 N°2 — Master (Passerelle) :** Reçoit les données du Slave en I2C et les publie en Wi-Fi vers le broker MQTT.
+3. **ESP32 N°3 — Autonome (Actionneurs & IHM locale) :** Connecté directement au broker MQTT, il pilote la LED physique d'alarme (`esp32/output`) et gère le bouton poussoir d'acquittement (`esp32/button1`).
+<img width="1000" height="650" alt="Frame 1" src="https://github.com/user-attachments/assets/432abc93-ac26-4bb8-8830-bfe0b3b9d33f" />
 
 ### Cartographie des Topics MQTT
 | Topic MQTT | Direction | Rôle | Format / Exemple |
@@ -46,23 +47,24 @@ Le système s'articule autour de trois nœuds ESP32 indépendants connectés au 
 ---
 
 ## Composants
-| Nœud | Composant | Référence / Type | Rôle |
+
+| Nœud | Carte / Adresse MAC | Composants câblés | Rôle dans le système |
 | :--- | :--- | :--- | :--- |
-| **ESP32 N°1** | Microcontrôleur + Capteur | ESP32 DevKit + DHT11 | Acquisition température et humidité |
-| **ESP32 N°2** | Microcontrôleur + Actionneur | ESP32 DevKit + LED ($220\,\Omega$) + Bouton poussoir | Signalisation d'alarme et acquittement manuel |
-| **ESP32 N°3** | Microcontrôleur + Capteur | ESP32 DevKit + Oxymètre I2C | Mesure du rythme cardiaque (BPM) et $\text{SpO}_2$ |
+| **ESP32 N°1 (SLAVE)** | DFRobot FireBeetle ESP32<br>`08:f9:e0:01:0f:64` | Capteur **DHT11** + **Oxymètre I2C** | Acquisition de toutes les mesures (Température, Humidité, BPM, $\text{SpO}_2$) et envoi au Master via le bus I2C |
+| **ESP32 N°2 (MASTER)** | DFRobot FireBeetle ESP32<br>`24:dc:c3:14:41:30` | *Aucun périphérique* (liaison filaire I2C uniquement) | Passerelle pure : réception des trames I2C du Slave et publication MQTT vers le broker (`172.18.32.46`) |
+| **ESP32 N°3** | DFRobot FireBeetle ESP32<br>`24:dc:c3:14:3e:14` | **LED Alarme** ($220\,\Omega$) + **Bouton poussoir** | Signalisation visuelle d'alerte (`esp32/output`) et acquittement manuel (`esp32/button1`) |
 
 ---
 
 ## Schémas électriques
-| Nœud ESP32 | Composant | Broche Composant | Broche ESP32 |
-| :--- | :--- | :--- | :--- |
-| **ESP32 N°1** | DHT11 | VCC / DATA / GND | `3.3V` / `GPIO ...` / `GND` |
-| **ESP32 N°2** | LED Alarme | Anode (+) / Cathode (-) | `GPIO ...` / `GND` (via $220\,\Omega$) |
-| **ESP32 N°2** | Bouton poussoir | Signal / Masse | `GPIO ...` / `GND` |
-| **ESP32 N°3** | Oxymètre (I2C) | VCC / GND / SDA / SCL | `3.3V` / `GND` / `GPIO 21` / `GPIO 22` |
 
-*(Insérer ici les images des schémas électriques)*
+| Nœud ESP32 | Composant / Liaison | Broche Composant | Broche FireBeetle ESP32 |
+| :--- | :--- | :--- | :--- |
+| **ESP32 N°1 (SLAVE)** | Capteur DHT11 | VCC / DATA / GND | `3.3V` / `GPIO ...` / `GND` |
+| **ESP32 N°1 (SLAVE)** | Oxymètre (Bus I2C capteur) | VCC / GND / SDA / SCL | `3.3V` / `GND` / `GPIO 21` / `GPIO 22` |
+| **ESP32 N°1 ↔ ESP32 N°2** | Bus I2C inter-cartes (Slave ↔ Master) | SDA / SCL / GND | `GPIO 21` ↔ `GPIO 21` / `GPIO 22` ↔ `GPIO 22` / `GND` commun |
+| **ESP32 N°3** | LED Alarme | Anode (+) / Cathode (-) | `GPIO ...` / `GND` (via $220\,\Omega$) |
+| **ESP32 N°3** | Bouton poussoir | Signal / Masse | `GPIO ...` / `GND` |
 
 ---
 
@@ -87,8 +89,8 @@ Le flux (`Flux 1`) s'organise en trois branches :
    * *Sortie 1 :* Jauge `Fréquence Cardiaque` + courbe `Variation BPM` (axe *Timescale*, série `BPM`).
    * *Sortie 2 :* Switch `LED status` (mode traversant) → publication MQTT `esp32/output`.
 3. **Saturation :** `esp32/slave/spo2` vers la jauge `SpO2` (plage 70–100 %).
+<img width="938" height="751" alt="Sans titre (1)" src="https://github.com/user-attachments/assets/189227c3-4a93-42bd-9880-e5d016416e8e" />
 
-*(Insérer ici la capture d'écran du flow Node-RED et le lien vers `flows.json`)*
 
 ---
 
@@ -100,13 +102,23 @@ L'interface **Monitoring Santé** (Dashboard 2.0) regroupe en trois colonnes : *
 2. **Dépassement de seuil :** Seuil abaissé à `60` BPM avec mesure à `81` BPM → switch Dashboard sur `ON` et allumage immédiat de la LED physique.
 3. **Acquittement matériel :** Appui sur le bouton poussoir de l'ESP32 → extinction immédiate de la LED jusqu'au prochain franchissement de seuil.
 
-*(Insérer ici la capture d'écran du Dashboard 2.0 et de la maquette)*
+<img width="1000" height="650" alt="Sans titre" src="https://github.com/user-attachments/assets/45f01b63-08a7-49ef-b25d-049c30b337b9" />
 
 ---
 
 ## Progression des TP (TP 1 à TP 3)
-| Étape | Thème | Réalisations techniques |
-| :--- | :--- | :--- |
-| **TP 1** | **Capteurs & GPIO** | Initialisation des entrées/sorties ESP32, lecture locale du DHT11, test du bouton poussoir et pilotage de la LED. |
-| **TP 2** | **Connectivité MQTT & Node-RED** | Connexion Wi-Fi, dialogue avec le broker Mosquitto (`172.18.32.46`), publication météo (`esp32/DHT11/...`) et commande LED à distance (`esp32/output`). |
-| **TP 3** | **Système distribué & Alarme** | Ajout du 3e ESP32 oxymètre (`esp32/slave/bpm`, `esp32/slave/spo2`), migration vers Dashboard 2.0, seuil d'alarme dynamique et acquittement matériel via `esp32/button1`. |
+
+### TP 1 — Prise en main matérielle, GPIO & Déploiement Serveur
+* **Environnement & Cartes :** Configuration de l'IDE Arduino pour les cartes **DFRobot FireBeetle ESP32** et installation du système d'exploitation Linux sur le **Raspberry Pi 4**.
+* **Identification réseau :** Relevé des adresses MAC des trois cartes ESP32 (`08:f9:e0:01:0f:64`, `24:dc:c3:14:41:30`, `24:dc:c3:14:3e:14`) et attribution de l'IP fixe du Raspberry Pi (`172.18.32.46`).
+* **Tests locaux sur breadboard :** Câblage et validation unitaire des entrées/sorties numériques : clignotement d'une LED (`OUTPUT`), lecture d'un bouton poussoir (`INPUT_PULLUP`) et acquisition série des trames de température/humidité du capteur **DHT11**.
+
+### TP 2 — Connectivité Wi-Fi, Protocole MQTT & Supervision Node-RED
+* **Infrastructure réseau :** Déploiement et configuration du broker **Eclipse Mosquitto** (port TCP `1883`) et du serveur **Node-RED** (port `1880`) sur le Raspberry Pi 4 hébergé en salle serveur.
+* **Dialogue bidirectionnel :** Connexion des cartes FireBeetle au réseau local Wi-Fi via `WiFi.h` et implémentation du client `PubSubClient` avec reconnexion automatique.
+* **Premiers flux :** Publication périodique des données environnementales sur `esp32/DHT11/temperature` et `esp32/DHT11/humidity`, couplée au pilotage à distance de la LED (`esp32/output`) et à la remontée d'état du bouton (`esp32/button1`).
+
+### TP 3 — Architecture Multi-Nœuds (Bus I2C), Dashboard 2.0 & Logique d'Alarme
+* **Bus I2C Master / Slave :** Regroupement de l'ensemble des capteurs (DHT11 + oxymètre biométrique BPM / $\text{SpO}_2$) sur l'**ESP32 N°1 (Slave)** et mise en place d'une liaison filaire I2C (`SDA`/`SCL`) vers l'**ESP32 N°2 (Master)** agissant comme passerelle pure vers les topics MQTT (`esp32/slave/bpm`, `esp32/slave/spo2`, `esp32/DHT11/...`), tandis que l'**ESP32 N°3** reste dédié aux actionneurs locaux (LED et bouton).
+* **Logique d'alerte dynamique (`function 2`) :** Programmation en JavaScript d'une machine à états utilisant le contexte de flux (`flow.get` / `flow.set`) pour comparer en temps réel le BPM reçu au seuil défini par l'utilisateur, déclencher la LED d'alerte en cas de dépassement (`bpm > seuilBpm`), gérer l'acquittement matériel via le bouton physique (`esp32/button1`) et réarmer automatiquement l'alarme dès le retour sous le seuil.
+* **Interface Dashboard 2.0 :** Structuration ergonomique de l'interface **Monitoring Santé** en trois colonnes fonctionnelles (*Centre de contrôle*, *Données Oxymètre*, *Données Météo*) intégrant jauges temps réel, courbes historiques (*Timescale*) et commandes interactives[cite: 2, 7].
