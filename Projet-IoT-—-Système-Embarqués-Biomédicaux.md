@@ -169,6 +169,7 @@ mosquitto_sub -h ADRESSE_DU_PI -t 'esp32/MAX30102/#' -v
 ~~~
 
 Si une authentification MQTT est configurée, ajouter les options adaptées sans enregistrer ni partager le vrai mot de passe dans un historique ou une capture.
+
 4. Mettre l’ESP32 principal sous tension et vérifier l’arrivée des topics. Le dataset est publié toutes les 200 ms ; les mesures MAX30102 sont espacées d’environ 4 secondes.
 5. Vérifier que le nœud diagnostic affiche le statut I²C et que le nœud de pilotage publie l’état de séance au démarrage et lorsque le bouton bascule l’état.
 6. Envoyer VERT et ROUGE depuis le test Node-RED, puis vérifier les LED et les widgets du dashboard.
