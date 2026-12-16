@@ -4,7 +4,7 @@ Ce wiki sert de guide de reprise pour qu’un nouveau membre puisse remettre le 
 
 ## Commencer ici
 
-➡️ [Suivre le tutoriel pas à pas pour reprendre le projet](https://github.com/Baptiste32270/projet_IOT_S7/wiki/Projet-IoT-%E2%80%94-Syst%C3%A8me-Embarqu%C3%A9s-Biom%C3%A9dicaux)
+[Suivre le tutoriel pas à pas pour reprendre le projet](https://github.com/Baptiste32270/projet_IOT_S7/wiki/Projet-IoT-%E2%80%94-Syst%C3%A8me-Embarqu%C3%A9s-Biom%C3%A9dicaux)
 
 Le tutoriel précise le matériel à réunir, les fichiers à ouvrir, le câblage indiqué dans le code, les topics MQTT actuels et les vérifications à effectuer dans l’ordre.
 
