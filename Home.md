@@ -1,17 +1,24 @@
-# Wiki du projet IoT biomédical
+# Reprendre le projet IoT biomédical
 
-## Projet
+Ce wiki sert de guide de reprise pour qu’un nouveau membre puisse remettre le projet en route à partir du dépôt : préparer le Raspberry Pi, configurer MQTT et Node-RED, programmer les trois ESP32, puis vérifier les échanges de bout en bout.
 
-Le groupe F développe un prototype connecté consacré à la rééducation du membre supérieur. Le code disponible mesure l’activité musculaire (EMG) et le mouvement du bras, puis transmet les données par MQTT. Un ESP32 de pilotage commande des LED et un Raspberry Pi héberge le broker Mosquitto et Node-RED.
+## Commencer ici
 
-## Page du projet
+➡️ [Suivre le tutoriel pas à pas pour reprendre le projet](https://github.com/Baptiste32270/projet_IOT_S7/wiki/Projet-IoT-%E2%80%94-Syst%C3%A8me-Embarqu%C3%A9s-Biom%C3%A9dicaux)
 
-[Lire le wiki complet : architecture, matériel, logiciels, topics MQTT et avancement](https://github.com/Baptiste32270/projet_IOT_S7/wiki/Projet-IoT-%E2%80%94-Syst%C3%A8me-Embarqu%C3%A9s-Biom%C3%A9dicaux)
+Le tutoriel précise le matériel à réunir, les fichiers à ouvrir, le câblage indiqué dans le code, les topics MQTT actuels et les vérifications à effectuer dans l’ordre.
 
-## Dépôt
+## Parcours de reprise
+
+1. Récupérer la branche principale du dépôt.
+2. Préparer le Raspberry Pi, Mosquitto et Node-RED.
+3. Configurer le réseau local et installer les outils Arduino.
+4. Câbler et programmer les trois cartes ESP32.
+5. Adapter Node-RED aux topics publiés par le firmware actuel.
+6. Tester la chaîne complète et consigner les résultats réellement observés.
+
+## Dépôt du projet
 
 [Code source et flow Node-RED](https://github.com/Baptiste32270/projet_IOT_S7)
 
-**Auteurs indiqués dans le wiki existant :** Asma, Baptiste et Clément.
-
-> Cette page reflète le dépôt public au 16 décembre 2026. Les éléments d’essai absents du dépôt restent à documenter après les validations du groupe.
+Le wiki décrit l’état du code disponible. Les essais matériels et les résultats du groupe sont à compléter après validation.
