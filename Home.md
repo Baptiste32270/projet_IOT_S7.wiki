@@ -17,6 +17,10 @@ Le tutoriel précise le matériel à réunir, les fichiers à ouvrir, le câblag
 5. Adapter Node-RED aux topics publiés par le firmware actuel.
 6. Tester la chaîne complète et consigner les résultats réellement observés.
 
+## Collecte des données
+
+[Suivre le guide de collecte du jeu de données](https://github.com/Baptiste32270/projet_IOT_S7/wiki/Collecte-du-jeu-de-donnees)
+
 ## Dépôt du projet
 
 [Code source et flow Node-RED](https://github.com/Baptiste32270/projet_IOT_S7)

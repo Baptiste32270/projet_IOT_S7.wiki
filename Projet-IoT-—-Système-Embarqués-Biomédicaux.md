@@ -7,14 +7,14 @@
 
 ## Vue d’ensemble
 
-Le projet relie trois cartes ESP32 à un Raspberry Pi : un ESP32 acquiert les données EMG, de mouvement et du MAX30102 ; un second pilote deux LED et les boutons de séance ; le troisième interroge le premier par I²C pour afficher son état. Le Raspberry Pi héberge Mosquitto et Node-RED. Les cartes utilisent Wi-Fi et MQTT pour les échanges avec le serveur.
+Le projet relie des cartes ESP32 à un Raspberry Pi : un ESP32 acquiert les données EMG, de mouvement et du MAX30102 ; le programme master interroge le principal par I²C et pilote les LED et les boutons de séance. Le sketch led_et_bouton propose aussi un pilotage autonome des LED et des boutons. Le Raspberry Pi héberge Mosquitto et Node-RED. Les cartes utilisent Wi-Fi et MQTT pour les échanges avec le serveur.
 
 ## Avant de commencer
 
 Préparer :
 
 - un Raspberry Pi sous Raspberry Pi OS, une carte microSD, une alimentation et un accès au réseau local ;
-- trois cartes ESP32 DFRobot FireBeetle ;
+- deux cartes ESP32 DFRobot FireBeetle, et une troisième si le pilotage autonome est utilisé ;
 - le module EMG, l’accéléromètre et le MAX30102 ;
 - deux LED avec résistances, deux boutons et les fils de connexion ;
 - un ordinateur avec Arduino IDE et un câble USB de données pour chaque carte ;
@@ -38,8 +38,8 @@ Si le dépôt est déjà présent sur l’ordinateur, ouvrir son dossier et exé
 | Élément | Fichier à ouvrir |
 |---|---|
 | Acquisition EMG, mouvement et MAX30102 | [code_slave_emr_accel_oxy.ino](https://github.com/Baptiste32270/projet_IOT_S7/blob/main/code_slave_emr_accel_oxy/code_slave_emr_accel_oxy.ino) |
-| Diagnostic I²C | [code_master.ino](https://github.com/Baptiste32270/projet_IOT_S7/blob/main/code_master/code_master.ino) |
-| Pilotage des LED et des boutons | [led_et_bouton.ino](https://github.com/Baptiste32270/projet_IOT_S7/blob/main/led_et_bouton/led_et_bouton.ino) |
+| Pilotage et diagnostic I²C | [code_master.ino](https://github.com/Baptiste32270/projet_IOT_S7/blob/main/code_master/code_master.ino) |
+| Pilotage autonome des LED et des boutons (alternative au master) | [led_et_bouton.ino](https://github.com/Baptiste32270/projet_IOT_S7/blob/main/led_et_bouton/led_et_bouton.ino) |
 | Flow Node-RED fourni | [flow_nodeRED.json](https://github.com/Baptiste32270/projet_IOT_S7/blob/main/flow_nodeRED.json) |
 
 ## Étape 2 — Préparer le Raspberry Pi et le broker MQTT
@@ -92,10 +92,10 @@ Couper l’alimentation avant de câbler. Relier les masses selon le schéma du 
 | Module ou fonction | Connexion indiquée dans le code |
 |---|---|
 | Sortie analogique EMG | GPIO34 / A2 de l’ESP32 principal ; ADC configuré sur 12 bits. |
-| Accéléromètre | Bus Wire1 : SDA GPIO26, SCL GPIO27. Le code recherche les adresses 0x53, 0x19, 0x4C et 0x68 ; confirmer le modèle monté. |
+| Accéléromètre | Bus Wire1 : SDA GPIO26, SCL GPIO27. Le code recherche notamment les adresses 0x53, 0x1D, 0x19, 0x18, 0x4C, 0x68 et 0x69 ; confirmer le modèle monté. |
 | MAX30102 | Bus Wire1 : SDA GPIO26, SCL GPIO27, adresse I²C 0x57. |
 | Diagnostic entre ESP32 | Bus Wire : SDA GPIO21, SCL GPIO22, GND commun ; adresse I²C du principal 0x55. |
-| LED verte / LED rouge | GPIO4 / GPIO16 de l’ESP32 de pilotage, avec une résistance série par LED. |
+| LED verte / LED rouge | GPIO4 / GPIO16 de l’ESP32 master ou de pilotage autonome, avec une résistance série par LED. |
 | Bouton de test des LED | GPIO13 du nœud de pilotage, entrée INPUT_PULLUP. |
 | Bouton début/fin de séance | GPIO5 du nœud de pilotage, entrée INPUT_PULLUP. |
 
@@ -103,31 +103,28 @@ Le nœud principal utilise donc deux bus I²C distincts : Wire pour le diagnosti
 
 ## Étape 6 — Programmer l’ESP32 principal
 
-1. Dans Arduino IDE, ouvrir le sketch code_slave_emr_accel_oxy.ino.
-2. Vérifier la configuration Wi-Fi et l’adresse du broker, puis sélectionner la bonne carte et le bon port USB.
-3. Compiler et téléverser le sketch.
-4. Ouvrir le moniteur série avec la vitesse indiquée par Serial.begin dans le sketch. Vérifier la connexion Wi-Fi, la connexion MQTT et la détection des capteurs.
-5. Lors de la mise en route, garder le bras détendu pendant la calibration EMG et la calibration de repos de l’accéléromètre.
+1. Ouvrir code_slave_emr_accel_oxy.ino dans Arduino IDE.
+2. Pour la mise en service avec MQTT, régler la constante MODE_EDGE_IMPULSE sur 0. La version du dépôt est réglée sur 1 pour la collecte série. Pour suivre le tutoriel réseau, utiliser 0 avant la compilation. Pour refaire la collecte, suivre la page dédiée ci-dessous.
+3. Vérifier la configuration Wi-Fi et l’adresse du broker, sélectionner la carte et son port USB, puis compiler et téléverser.
+4. Ouvrir le moniteur série à 115200 bauds. Vérifier la détection des capteurs et la connexion au réseau. Garder le bras détendu pendant la calibration au démarrage.
 
-Le firmware moyenne 32 lectures EMG, calibre le repos au démarrage et publie les mesures toutes les 200 ms. L’accéléromètre est calibré avec 20 lectures, puis les angles sont lissés. Le MAX30102 est interrogé toutes les 4 secondes. Ces cadences viennent du code et ne sont pas des résultats d’essai.
+En mode 0, l’acquisition est cadencée à 50 Hz. Les mesures de rééducation sont publiées sur MQTT toutes les 250 ms environ ; le MAX30102 est interrogé toutes les 4 secondes. Ces cadences sont celles du code.
 
-## Étape 7 — Programmer et relier le nœud diagnostic
+## Étape 7 — Programmer et relier le master
 
-1. Ouvrir code_master.ino dans Arduino IDE, sélectionner la carte, le port série et les paramètres Wi-Fi/MQTT si ce sketch les utilise.
-2. Compiler et téléverser le programme sur un autre ESP32.
-3. Relier SDA, SCL et GND au bus de diagnostic du principal : GPIO21, GPIO22 et masse commune. L’adresse I²C attendue du principal est 0x55.
-4. Ouvrir le moniteur série du nœud diagnostic. Il interroge l’état toutes les deux secondes et affiche le code reçu.
+1. Ouvrir code_master.ino, configurer Wi-Fi et MQTT, puis compiler et téléverser sur l’ESP32 master.
+2. Relier SDA à GPIO21, SCL à GPIO22 et GND à la masse commune du principal. Le principal répond à l’adresse I²C 0x55.
+3. Ouvrir le moniteur série à 115200 bauds. Le master interroge le statut du principal et publie le diagnostic sur esp32/diag/status lors des changements.
+4. Câbler les LED et boutons sur les broches de l’étape 5. Le bouton de séance bascule ON/OFF ; le bouton D7 déclenche l’alarme manuelle dans la configuration du dépôt et publie sur esp32/rehab/alarm.
 
-Les codes effectivement émis par le firmware principal sont actuellement 0 pour nominal, 1 pour perte Wi-Fi et 2 pour capteur déconnecté. Les codes supplémentaires déclarés dans le diagnostic ne sont pas tous déclenchés par le firmware principal.
+## Étape 8 — Vérifier le pilotage des LED
 
-## Étape 8 — Programmer le nœud de pilotage
+1. Avec le master, ouvrir une séance avec le bouton D8. Envoyer BON ou MAUVAIS sur esp32/rehab/led depuis Node-RED et observer les LED. Le bouton D7 a priorité sur la commande reçue.
+2. Le sketch led_et_bouton.ino permet aussi de piloter les LED et boutons seuls. Si ce montage est utilisé, le téléverser sur une carte dédiée avec les mêmes broches indiquées à l’étape 5. Éviter de raccorder deux sorties aux mêmes LED ou de publier deux états de séance sans raison.
 
-1. Ouvrir led_et_bouton.ino, puis régler sa configuration Wi-Fi et son adresse de broker comme à l’étape 3.
-2. Compiler et téléverser sur le troisième ESP32.
-3. Câbler les LED et boutons sur les broches indiquées à l’étape 5.
-4. Vérifier d’abord le bouton de test des LED, puis le bouton début/fin de séance.
+## Collecter le jeu de données
 
-Le pilotage reçoit les consignes sur esp32/rehab/led. Les valeurs prévues pour allumer le vert comprennent BON, VERT, GOOD et 1 ; celles prévues pour le rouge comprennent MAUVAIS, ROUGE, BAD et 2. Toute autre valeur éteint les LED. L’état de séance est envoyé sur esp32/rehab/session.
+Le dépôt contient collecte.py et les dossiers dataset/training et dataset/testing. Pour reproduire la collecte série, suivre le [guide de collecte](https://github.com/Baptiste32270/projet_IOT_S7/wiki/Collecte-du-jeu-de-donnees). Les fichiers existants sont classés bon_geste, repos et mauvais_poignet.
 
 ## Étape 9 — Relier Node-RED aux topics du firmware actuel
 
@@ -147,8 +144,10 @@ Le pilotage reçoit les consignes sur esp32/rehab/led. Les valeurs prévues pour
 | esp32/MAX30102/heartbeat | Fréquence cardiaque lorsque la mesure est valide. |
 | esp32/MAX30102/temperature | Température du module MAX30102. |
 | esp32/rehab/session | État ON/OFF de la séance. |
+| esp32/rehab/alarm | État du bouton d’alarme du master (JSON). |
+| esp32/diag/status | Statut du diagnostic I²C publié par le master (JSON). |
 
-5. Pour tester une consigne LED depuis Node-RED, ajouter temporairement un nœud Inject relié à un nœud MQTT-out sur esp32/rehab/led ; envoyer VERT puis ROUGE et observer les LED. Retirer ou garder le nœud de test selon le besoin du projet.
+5. Pour tester une consigne LED depuis Node-RED, ajouter temporairement un nœud Inject relié à un nœud MQTT-out sur esp32/rehab/led ; ouvrir une séance sur le master, envoyer VERT puis ROUGE et observer les LED. Retirer ou garder le nœud de test selon le besoin du projet.
 6. Cliquer sur Deploy, puis vérifier que le dashboard reçoit les topics actuels.
 
 ## Étape 10 — Vérifier le système de bout en bout
@@ -170,9 +169,9 @@ mosquitto_sub -h ADRESSE_DU_PI -t 'esp32/MAX30102/#' -v
 
 Si une authentification MQTT est configurée, ajouter les options adaptées sans enregistrer ni partager le vrai mot de passe dans un historique ou une capture.
 
-4. Mettre l’ESP32 principal sous tension et vérifier l’arrivée des topics. Le dataset est publié toutes les 200 ms ; les mesures MAX30102 sont espacées d’environ 4 secondes.
+4. Mettre l’ESP32 principal sous tension et vérifier l’arrivée des topics. Le jeu de mesures est publié toutes les 250 ms ; les mesures MAX30102 sont espacées d’environ 4 secondes.
 5. Vérifier que le nœud diagnostic affiche le statut I²C et que le nœud de pilotage publie l’état de séance au démarrage et lorsque le bouton bascule l’état.
-6. Envoyer VERT et ROUGE depuis le test Node-RED, puis vérifier les LED et les widgets du dashboard.
+6. Ouvrir une séance sur le master, envoyer VERT et ROUGE depuis le test Node-RED, puis vérifier les LED et les widgets du dashboard.
 7. Consigner ce qui fonctionne, ce qui échoue, l’heure, le matériel utilisé et les messages d’erreur utiles. Ne présenter que des résultats effectivement observés.
 
 ## Étape 11 — Dépannage rapide
@@ -190,7 +189,7 @@ Si une authentification MQTT est configurée, ajouter les options adaptées sans
 
 ## Étape 12 — Documenter la reprise
 
-Après chaque séance, ajouter la date, les changements apportés, les commandes exécutées, la version du code, les essais réellement faits, les résultats et les photos du montage. Les valeurs EMG publiées sont résumées à environ 5 Hz ; l’orientation et le montage du capteur influencent les angles ; le MAX30102 est lu toutes les 4 secondes. Confirmer ces comportements sur le montage final avant de les présenter comme validés.
+Après chaque séance, ajouter la date, les changements apportés, les commandes exécutées, la version du code, les essais réellement faits, les résultats et les photos du montage. Les valeurs de rééducation sont publiées à environ 4 Hz en mode 0 ; l’orientation et le montage du capteur influencent les angles ; le MAX30102 est lu toutes les 4 secondes. Confirmer ces comportements sur le montage final avant de les présenter comme validés.
 
 ## Ressources
 
